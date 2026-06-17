@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>イベント登録 — Singulab Members Portal</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Space+Grotesk:wght@300;400;500;600&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Noto Sans JP', 'Space Grotesk', sans-serif; background: #090c1a; color: #e8eaf0; min-height: 100vh; overflow-x: hidden; }
+
+    .stars-bg {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background:
+        radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.7) 0%, transparent 100%),
+        radial-gradient(1px 1px at 80% 10%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 50% 60%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 10% 80%, rgba(255,255,255,0.4) 0%, transparent 100%),
+        radial-gradient(2px 2px at 40% 15%, rgba(200,210,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 75% 85%, rgba(255,255,255,0.5) 0%, transparent 100%);
+      pointer-events: none; z-index: 0;
+    }
+    .nebula { position: fixed; top: -200px; right: -100px; width: 600px; height: 600px; background: radial-gradient(circle, rgba(100,60,220,0.12) 0%, rgba(50,100,200,0.06) 40%, transparent 70%); pointer-events: none; z-index: 0; }
+
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; height: 60px; background: rgba(9,12,26,0.85); border-bottom: 0.5px solid rgba(255,255,255,0.08); backdrop-filter: blur(12px); }
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo-icon { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #4a3aff 0%, #1a6ef5 100%); display: flex; align-items: center; justify-content: center; font-size: 16px; color: #fff; font-weight: 700; }
+    .nav-logo-text { font-size: 16px; font-weight: 600; color: #e8eaf0; letter-spacing: 0.05em; }
+    .nav-logo-sub { font-size: 10px; color: rgba(255,255,255,0.4); letter-spacing: 0.08em; font-weight: 300; margin-top: 1px; }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .nav-back { display: flex; align-items: center; gap: 6px; font-size: 13px; color: rgba(255,255,255,0.4); text-decoration: none; border: 0.5px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 4px 14px; transition: color 0.2s; }
+    .nav-back:hover { color: #e8eaf0; }
+    .admin-btn { display: flex; align-items: center; gap: 6px; font-size: 12px; color: rgba(255,180,80,0.7); background: rgba(255,140,0,0.08); border: 0.5px solid rgba(255,140,0,0.2); border-radius: 20px; padding: 4px 14px; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+    .admin-btn:hover { color: rgba(255,200,100,0.9); border-color: rgba(255,160,40,0.4); }
+    .admin-btn.active { color: #ffc85a; background: rgba(255,140,0,0.15); border-color: rgba(255,160,40,0.4); }
+
+    .main { position: relative; z-index: 1; padding-top: 60px; }
+    .page-header { padding: 48px 2rem 32px; max-width: 960px; margin: 0 auto; }
+    .breadcrumb { font-size: 11px; color: rgba(255,255,255,0.3); letter-spacing: 0.08em; margin-bottom: 16px; display: flex; align-items: center; gap: 6px; }
+    .breadcrumb a { color: rgba(255,255,255,0.3); text-decoration: none; }
+    .breadcrumb a:hover { color: rgba(255,255,255,0.6); }
+    .breadcrumb span { color: rgba(100,180,255,0.5); }
+    .page-eyebrow { font-size: 11px; letter-spacing: 0.2em; color: rgba(100,180,255,0.7); margin-bottom: 10px; }
+    .page-title { font-size: 32px; font-weight: 600; color: #f0f2ff; letter-spacing: -0.01em; margin-bottom: 8px; }
+    .page-title span { color: transparent; background: linear-gradient(90deg, #6eb3ff 0%, #a78bfa 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .page-desc { font-size: 13px; color: rgba(255,255,255,0.4); line-height: 1.8; font-weight: 300; }
+
+    .content-wrap { max-width: 960px; margin: 0 auto; padding: 0 2rem 72px; display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+    @media (max-width: 760px) { .content-wrap { grid-template-columns: 1fr; } }
+
+    /* CALENDAR */
+    .calendars-col { display: flex; flex-direction: column; gap: 20px; }
+    .calendar-card { background: rgba(255,255,255,0.03); border: 0.5px solid rgba(255,255,255,0.08); border-radius: 14px; overflow: hidden; }
+    .calendar-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 14px; border-bottom: 0.5px solid rgba(255,255,255,0.06); }
+    .cal-month { font-size: 15px; font-weight: 500; color: #e8eaf0; letter-spacing: 0.02em; font-family: 'Space Grotesk', sans-serif; }
+    .cal-grid { padding: 14px 16px 16px; }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7,1fr); margin-bottom: 8px; }
+    .cal-wd { text-align: center; font-size: 10px; color: rgba(255,255,255,0.25); letter-spacing: 0.08em; padding: 4px 0; font-family: 'Space Grotesk', sans-serif; }
+    .cal-wd.sun { color: rgba(255,100,100,0.5); }
+    .cal-wd.sat { color: rgba(100,150,255,0.5); }
+    .cal-days { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+    .cal-day { aspect-ratio: 1; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 5px; position: relative; transition: background 0.15s; font-family: 'Space Grotesk', sans-serif; }
+    .cal-day.has-event { cursor: pointer; }
+    .cal-day.has-event:hover { background: rgba(100,150,255,0.1); }
+    .cal-day-num { font-size: 12px; color: rgba(255,255,255,0.45); line-height: 1; }
+    .cal-day.today .cal-day-num { color: #6eb3ff; font-weight: 600; }
+    .cal-day.today { background: rgba(50,100,220,0.12); border: 0.5px solid rgba(100,150,255,0.25); }
+    .cal-day.sun .cal-day-num { color: rgba(255,130,130,0.6); }
+    .cal-day.sat .cal-day-num { color: rgba(130,170,255,0.6); }
+    .cal-dots { display: flex; gap: 2px; margin-top: 3px; flex-wrap: wrap; justify-content: center; }
+    .cal-dot { width: 4px; height: 4px; border-radius: 50%; }
+
+    /* EVENT LIST */
+    .events-col { display: flex; flex-direction: column; gap: 16px; }
+    .events-section-label { font-size: 11px; letter-spacing: 0.18em; color: rgba(100,180,255,0.5); margin-bottom: 4px; }
+    .event-card { background: rgba(255,255,255,0.03); border: 0.5px solid rgba(255,255,255,0.08); border-radius: 12px; overflow: hidden; transition: border-color 0.2s; }
+    .event-card:hover { border-color: rgba(100,150,255,0.2); }
+    .event-card-inner { padding: 16px 18px; }
+    .event-date-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .event-date-badge { font-size: 11px; font-family: 'Space Grotesk', sans-serif; color: rgba(110,179,255,0.8); background: rgba(50,100,220,0.15); border: 0.5px solid rgba(100,150,255,0.2); border-radius: 20px; padding: 2px 10px; }
+    .event-time { font-size: 11px; color: rgba(255,255,255,0.3); }
+    .event-title { font-size: 14px; font-weight: 500; color: #e8eaf0; margin-bottom: 5px; line-height: 1.4; }
+    .event-desc { font-size: 12px; color: rgba(255,255,255,0.35); line-height: 1.7; font-weight: 300; }
+    .event-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .event-tag { font-size: 10px; padding: 2px 8px; border-radius: 20px; }
+    .event-tag.blue   { background: rgba(50,100,220,0.15);  color: rgba(110,179,255,0.8); border: 0.5px solid rgba(100,150,255,0.2); }
+    .event-tag.purple { background: rgba(120,60,220,0.15);  color: rgba(167,139,250,0.8); border: 0.5px solid rgba(167,139,250,0.2); }
+    .event-tag.teal   { background: rgba(20,140,120,0.15);  color: rgba(94,207,177,0.8);  border: 0.5px solid rgba(94,207,177,0.2); }
+    .event-tag.amber  { background: rgba(180,120,20,0.15);  color: rgba(245,200,66,0.8);  border: 0.5px solid rgba(245,200,66,0.2); }
+
+    .event-admin-bar { display: none; padding: 8px 18px; border-top: 0.5px solid rgba(255,255,255,0.05); background: rgba(255,140,0,0.04); gap: 8px; }
+    .event-admin-bar.visible { display: flex; }
+    .admin-action-btn { font-size: 11px; padding: 4px 12px; border-radius: 20px; border: 0.5px solid rgba(255,255,255,0.1); background: transparent; color: rgba(255,255,255,0.4); cursor: pointer; font-family: inherit; transition: all 0.15s; display: flex; align-items: center; gap: 5px; }
+    .admin-action-btn:hover { color: #e8eaf0; }
+    .admin-action-btn.del:hover { color: #ff7070; border-color: rgba(255,100,100,0.3); }
+
+    .empty-state { padding: 40px 20px; text-align: center; color: rgba(255,255,255,0.2); font-size: 13px; }
+    .empty-state i { font-size: 32px; display: block; margin-bottom: 12px; opacity: 0.3; }
+
+    .add-event-wrap { display: none; }
+    .add-event-wrap.visible { display: block; }
+    .add-event-card { background: rgba(255,140,0,0.04); border: 0.5px solid rgba(255,140,0,0.2); border-radius: 14px; padding: 20px; }
+    .form-title { font-size: 14px; font-weight: 500; color: rgba(255,200,100,0.9); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .form-group { margin-bottom: 14px; }
+    .form-label { font-size: 11px; color: rgba(255,255,255,0.35); letter-spacing: 0.08em; margin-bottom: 6px; display: block; }
+    .form-input, .form-textarea, .form-select { width: 100%; background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 9px 12px; font-size: 13px; color: #e8eaf0; font-family: 'Noto Sans JP', sans-serif; outline: none; transition: border-color 0.2s; }
+    .form-input:focus, .form-textarea:focus, .form-select:focus { border-color: rgba(100,150,255,0.4); }
+    .form-textarea { resize: vertical; min-height: 72px; }
+    .form-select option { background: #0f1428; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-submit { width: 100%; padding: 10px; background: linear-gradient(135deg, #4a3aff 0%, #1a6ef5 100%); border: none; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 500; cursor: pointer; font-family: 'Noto Sans JP', sans-serif; margin-top: 4px; transition: opacity 0.2s; }
+    .form-submit:hover { opacity: 0.85; }
+    .form-cancel { width: 100%; padding: 8px; background: transparent; border: 0.5px solid rgba(255,255,255,0.1); border-radius: 8px; color: rgba(255,255,255,0.35); font-size: 12px; cursor: pointer; font-family: 'Noto Sans JP', sans-serif; margin-top: 8px; transition: all 0.15s; }
+    .form-cancel:hover { color: #e8eaf0; }
+
+    /* MODAL */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+    .modal-overlay.visible { display: flex; }
+    .modal-box { background: #0f1428; border: 0.5px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 32px; width: 360px; max-width: 90vw; }
+    .modal-title { font-size: 16px; font-weight: 500; color: #e8eaf0; margin-bottom: 6px; }
+    .modal-sub { font-size: 12px; color: rgba(255,255,255,0.35); margin-bottom: 24px; line-height: 1.6; }
+    .modal-input { width: 100%; background: rgba(255,255,255,0.05); border: 0.5px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 10px 14px; font-size: 14px; color: #e8eaf0; font-family: 'Noto Sans JP', sans-serif; outline: none; transition: border-color 0.2s; letter-spacing: 0.1em; }
+    .modal-input:focus { border-color: rgba(100,150,255,0.4); }
+    .modal-error { font-size: 12px; color: #ff7070; margin-top: 8px; min-height: 18px; }
+    .modal-submit { width: 100%; margin-top: 16px; padding: 11px; background: linear-gradient(135deg, #4a3aff 0%, #1a6ef5 100%); border: none; border-radius: 8px; color: #fff; font-size: 14px; font-weight: 500; cursor: pointer; font-family: 'Noto Sans JP', sans-serif; transition: opacity 0.2s; }
+    .modal-submit:hover { opacity: 0.85; }
+    .modal-close { float: right; background: none; border: none; color: rgba(255,255,255,0.3); font-size: 22px; cursor: pointer; line-height: 1; margin-top: -4px; }
+
+    .edit-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+    .edit-modal-overlay.visible { display: flex; }
+    .edit-modal-box { background: #0f1428; border: 0.5px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 28px; width: 480px; max-width: 95vw; max-height: 90vh; overflow-y: auto; }
+
+    .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px); background: rgba(20,30,60,0.95); border: 0.5px solid rgba(100,150,255,0.3); border-radius: 30px; padding: 10px 24px; font-size: 13px; color: #e8eaf0; z-index: 300; transition: transform 0.3s ease; pointer-events: none; white-space: nowrap; backdrop-filter: blur(8px); }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    footer { border-top: 0.5px solid rgba(255,255,255,0.06); padding: 28px 2rem; display: flex; align-items: center; justify-content: space-between; max-width: 960px; margin: 0 auto; }
+    .footer-logo { font-size: 13px; color: rgba(255,255,255,0.25); letter-spacing: 0.08em; }
+    .footer-copy { font-size: 11px; color: rgba(255,255,255,0.2); }
+  </style>
+</head>
+<body>
+  <div class="stars-bg"></div>
+  <div class="nebula"></div>
+
+  <!-- LOGIN MODAL -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeLoginModal()">×</button>
+      <div class="modal-title"><i class="ti ti-shield-lock" style="color:#ffc85a;margin-right:6px"></i>管理者ログイン</div>
+      <div class="modal-sub">イベントの追加・編集・削除には管理者パスワードが必要です。</div>
+      <input type="password" class="modal-input" id="pwInput" placeholder="パスワードを入力" autocomplete="off"
+             onkeydown="if(event.key==='Enter')verifyPassword()">
+      <div class="modal-error" id="pwError"></div>
+      <button class="modal-submit" onclick="verifyPassword()">ログイン</button>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div class="edit-modal-overlay" id="editModal">
+    <div class="edit-modal-box">
+      <button style="float:right;background:none;border:none;color:rgba(255,255,255,0.3);font-size:22px;cursor:pointer" onclick="closeEditModal()">×</button>
+      <div class="form-title" style="margin-bottom:20px"><i class="ti ti-edit"></i> イベントを編集</div>
+      <input type="hidden" id="editId">
+      <div class="form-group"><label class="form-label">タイトル</label><input type="text" class="form-input" id="editTitle"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">日付</label><input type="date" class="form-input" id="editDate"></div>
+        <div class="form-group"><label class="form-label">時間</label><input type="time" class="form-input" id="editTime"></div>
+      </div>
+      <div class="form-group"><label class="form-label">説明</label><textarea class="form-textarea" id="editDesc"></textarea></div>
+      <div class="form-group"><label class="form-label">カテゴリ</label>
+        <select class="form-select" id="editCategory">
+          <option value="blue">📡 宇宙会議PV</option>
+          <option value="purple">🎤 ゲスト登壇</option>
+          <option value="teal">🤝 もくもく会</option>
+          <option value="amber">🎉 コミュニティ</option>
+        </select>
+      </div>
+      <button class="form-submit" onclick="saveEdit()">変更を保存</button>
+      <button class="form-cancel" onclick="closeEditModal()">キャンセル</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <nav>
+    <a class="nav-logo" href="index.html">
+      <div class="nav-logo-icon">S</div>
+      <div><div class="nav-logo-text">SINGULAB</div><div class="nav-logo-sub">MEMBERS PORTAL</div></div>
+    </a>
+    <div class="nav-right">
+      <a class="nav-back" href="index.html"><i class="ti ti-arrow-left"></i> ホームへ戻る</a>
+      <button class="admin-btn" id="adminBtn" onclick="handleAdminBtn()">
+        <i class="ti ti-shield"></i> <span id="adminBtnLabel">管理者</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="page-header">
+      <div class="breadcrumb">
+        <a href="index.html">HOME</a>
+        <i class="ti ti-chevron-right" style="font-size:11px"></i>
+        <span>イベント登録</span>
+      </div>
+      <p class="page-eyebrow">EVENTS</p>
+      <h1 class="page-title">イベント<span>カレンダー</span></h1>
+      <p class="page-desc">シンギュラボの今後のイベント一覧です。管理者はイベントの追加・編集・削除ができます。</p>
+    </div>
+
+    <div class="content-wrap">
+      <div class="events-col">
+        <p class="events-section-label">UPCOMING EVENTS</p>
+        <div id="eventList"></div>
+        <div class="add-event-wrap" id="addEventWrap">
+          <div class="add-event-card">
+            <div class="form-title"><i class="ti ti-calendar-plus"></i> 新規イベントを追加</div>
+            <div class="form-group"><label class="form-label">タイトル *</label><input type="text" class="form-input" id="newTitle" placeholder="例：宇宙会議PV #36"></div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">日付 *</label><input type="date" class="form-input" id="newDate"></div>
+              <div class="form-group"><label class="form-label">時間</label><input type="time" class="form-input" id="newTime" value="21:00"></div>
+            </div>
+            <div class="form-group"><label class="form-label">説明</label><textarea class="form-textarea" id="newDesc" placeholder="イベントの詳細を入力..."></textarea></div>
+            <div class="form-group"><label class="form-label">カテゴリ</label>
+              <select class="form-select" id="newCategory">
+                <option value="blue">📡 宇宙会議PV</option>
+                <option value="purple">🎤 ゲスト登壇</option>
+                <option value="teal">🤝 もくもく会</option>
+                <option value="amber">🎉 コミュニティ</option>
+              </select>
+            </div>
+            <button class="form-submit" onclick="addEvent()"><i class="ti ti-plus"></i> イベントを追加</button>
+            <button class="form-cancel" onclick="document.getElementById('addEventWrap').classList.remove('visible')">キャンセル</button>
+          </div>
+        </div>
+      </div>
+      <div class="calendars-col" id="calendarsCol"></div>
+    </div>
+
+    <footer>
+      <div class="footer-logo">SINGULAB</div>
+      <div class="footer-copy">© 2026 Singulab</div>
+    </footer>
+  </div>
+
+<script>
+// ─── AUTH: SHA-256ハッシュ照合（パスワード本体はコードに存在しない）──────────
+const CORRECT_HASH = "8f6877fe0ba7c13eaecc0fffa2c5f4da3af39376aa5c5cdcb49405095a249c32";
+let isAdmin = false;
+
+async function sha256(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,"0")).join("");
+}
+
+async function verifyPassword() {
+  const pw = document.getElementById('pwInput').value;
+  if (!pw) { document.getElementById('pwError').textContent = 'パスワードを入力してください'; return; }
+  const hash = await sha256(pw);
+  if (hash === CORRECT_HASH) {
+    isAdmin = true;
+    closeLoginModal();
+    activateAdmin();
+    showToast("✓ 管理者としてログインしました");
+  } else {
+    document.getElementById('pwError').textContent = 'パスワードが違います';
+    document.getElementById('pwInput').value = '';
+  }
+}
+
+function closeLoginModal() {
+  document.getElementById('loginModal').classList.remove('visible');
+  document.getElementById('pwInput').value = '';
+  document.getElementById('pwError').textContent = '';
+}
+
+function handleAdminBtn() {
+  if (isAdmin) {
+    isAdmin = false;
+    deactivateAdmin();
+    showToast("ログアウトしました");
+  } else {
+    document.getElementById('loginModal').classList.add('visible');
+    setTimeout(() => document.getElementById('pwInput').focus(), 100);
+  }
+}
+
+function activateAdmin() {
+  document.getElementById('adminBtn').classList.add('active');
+  document.getElementById('adminBtnLabel').textContent = 'ログアウト';
+  document.getElementById('addEventWrap').classList.add('visible');
+  document.querySelectorAll('.event-admin-bar').forEach(el => el.classList.add('visible'));
+}
+
+function deactivateAdmin() {
+  document.getElementById('adminBtn').classList.remove('active');
+  document.getElementById('adminBtnLabel').textContent = '管理者';
+  document.getElementById('addEventWrap').classList.remove('visible');
+  document.querySelectorAll('.event-admin-bar').forEach(el => el.classList.remove('visible'));
+}
+
+// ─── STORAGE ──────────────────────────────────────────────────────────────────
+const STORAGE_KEY = "singulab_events_v1";
+
+async function loadEvents() {
+  try {
+    const r = await window.storage.get(STORAGE_KEY, true);
+    return r ? JSON.parse(r.value) : getSampleEvents();
+  } catch { return getSampleEvents(); }
+}
+
+async function saveEvents(evs) {
+  try { await window.storage.set(STORAGE_KEY, JSON.stringify(evs), true); }
+  catch(e) { console.error(e); }
+}
+
+function getSampleEvents() {
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+  const p = n => String(n).padStart(2,'0');
+  const nm = m + 1 > 11 ? 0 : m + 1;
+  const ny = m + 1 > 11 ? y + 1 : y;
+  return [
+    { id: uid(), title: "宇宙会議PV #36",           date: `${y}-${p(m+1)}-${p(15)}`, time: "21:00", desc: "最新の宇宙会議をみんなで視聴しながら意見交換する会です。",     category: "blue"   },
+    { id: uid(), title: "ゲスト登壇：AIと未来の働き方", date: `${y}-${p(m+1)}-${p(22)}`, time: "20:00", desc: "ゲストをお招きしてAI時代のキャリアについてトークします。",   category: "purple" },
+    { id: uid(), title: "もくもく会 vol.12",         date: `${ny}-${p(nm+1)}-${p(5)}`,  time: "19:00", desc: "各自の作業を持ち寄って集中して取り組む会です。",           category: "teal"   },
+    { id: uid(), title: "シンギュラボ交流会",         date: `${ny}-${p(nm+1)}-${p(18)}`, time: "19:30", desc: "メンバー同士の交流を深める懇親会イベントです。",           category: "amber"  },
+  ];
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let events = [];
+
+async function init() {
+  events = await loadEvents();
+  renderAll();
+}
+
+function renderAll() { renderEventList(); renderCalendars(); }
+
+// ─── EVENT LIST ───────────────────────────────────────────────────────────────
+const CAT = { blue:"📡 宇宙会議PV", purple:"🎤 ゲスト登壇", teal:"🤝 もくもく会", amber:"🎉 コミュニティ" };
+const DOW = ['日','月','火','水','木','金','土'];
+
+function renderEventList() {
+  const el = document.getElementById('eventList');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const upcoming = events.filter(e => new Date(e.date) >= today).sort((a,b) => a.date.localeCompare(b.date));
+  if (!upcoming.length) {
+    el.innerHTML = `<div class="empty-state"><i class="ti ti-calendar-off"></i>現在予定されているイベントはありません</div>`;
+    return;
+  }
+  el.innerHTML = upcoming.map(ev => {
+    const d = new Date(ev.date + 'T00:00:00');
+    const ds = `${d.getFullYear()}.${p2(d.getMonth()+1)}.${p2(d.getDate())}`;
+    return `<div class="event-card" id="ev-${ev.id}">
+      <div class="event-card-inner">
+        <div class="event-date-row">
+          <span class="event-date-badge">${ds}（${DOW[d.getDay()]}）</span>
+          ${ev.time ? `<span class="event-time">${ev.time}〜</span>` : ''}
+        </div>
+        <div class="event-title">${esc(ev.title)}</div>
+        ${ev.desc ? `<div class="event-desc">${esc(ev.desc)}</div>` : ''}
+        <div class="event-tags"><span class="event-tag ${ev.category}">${CAT[ev.category]||ev.category}</span></div>
+      </div>
+      <div class="event-admin-bar ${isAdmin?'visible':''}" id="bar-${ev.id}">
+        <button class="admin-action-btn" onclick="openEditModal('${ev.id}')"><i class="ti ti-edit"></i> 編集</button>
+        <button class="admin-action-btn del" onclick="deleteEvent('${ev.id}')"><i class="ti ti-trash"></i> 削除</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const p2  = n => String(n).padStart(2,'0');
+
+// ─── ADD ──────────────────────────────────────────────────────────────────────
+async function addEvent() {
+  const title = document.getElementById('newTitle').value.trim();
+  const date  = document.getElementById('newDate').value;
+  if (!title||!date) { showToast('タイトルと日付は必須です'); return; }
+  events.push({ id:uid(), title, date, time:document.getElementById('newTime').value, desc:document.getElementById('newDesc').value.trim(), category:document.getElementById('newCategory').value });
+  await saveEvents(events);
+  renderAll();
+  ['newTitle','newDate','newDesc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('newTime').value='21:00';
+  showToast('✓ イベントを追加しました');
+}
+
+// ─── DELETE ───────────────────────────────────────────────────────────────────
+async function deleteEvent(id) {
+  if (!confirm('このイベントを削除しますか？')) return;
+  events = events.filter(e=>e.id!==id);
+  await saveEvents(events);
+  renderAll();
+  showToast('イベントを削除しました');
+}
+
+// ─── EDIT ─────────────────────────────────────────────────────────────────────
+function openEditModal(id) {
+  const ev = events.find(e=>e.id===id); if(!ev) return;
+  document.getElementById('editId').value       = ev.id;
+  document.getElementById('editTitle').value    = ev.title;
+  document.getElementById('editDate').value     = ev.date;
+  document.getElementById('editTime').value     = ev.time||'';
+  document.getElementById('editDesc').value     = ev.desc||'';
+  document.getElementById('editCategory').value = ev.category;
+  document.getElementById('editModal').classList.add('visible');
+}
+function closeEditModal() { document.getElementById('editModal').classList.remove('visible'); }
+async function saveEdit() {
+  const id = document.getElementById('editId').value;
+  const title = document.getElementById('editTitle').value.trim();
+  const date  = document.getElementById('editDate').value;
+  if (!title||!date) { showToast('タイトルと日付は必須です'); return; }
+  events = events.map(e => e.id===id ? {...e, title, date, time:document.getElementById('editTime').value, desc:document.getElementById('editDesc').value.trim(), category:document.getElementById('editCategory').value} : e);
+  await saveEvents(events);
+  closeEditModal(); renderAll();
+  showToast('✓ イベントを更新しました');
+}
+
+// ─── CALENDAR ─────────────────────────────────────────────────────────────────
+function renderCalendars() {
+  const col = document.getElementById('calendarsCol');
+  col.innerHTML = '';
+  const now = new Date();
+  col.appendChild(buildCalendar(now.getFullYear(), now.getMonth()));
+  const y2 = now.getMonth()===11 ? now.getFullYear()+1 : now.getFullYear();
+  const m2 = now.getMonth()===11 ? 0 : now.getMonth()+1;
+  col.appendChild(buildCalendar(y2, m2));
+}
+
+const CAT_COLOR = { blue:'#6eb3ff', purple:'#a78bfa', teal:'#5ecfb1', amber:'#f5c842' };
+const MO_JP = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+
+function buildCalendar(year, month) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const prefix = `${year}-${p2(month+1)}-`;
+  const monthEvs = {};
+  events.forEach(ev => {
+    if (ev.date.startsWith(prefix)) {
+      const day = parseInt(ev.date.split('-')[2]);
+      (monthEvs[day] = monthEvs[day]||[]).push(ev);
+    }
+  });
+
+  const card = document.createElement('div');
+  card.className = 'calendar-card';
+  card.innerHTML = `
+    <div class="calendar-header"><span class="cal-month">${year}年 ${MO_JP[month]}</span></div>
+    <div class="cal-grid">
+      <div class="cal-weekdays">
+        <div class="cal-wd sun">日</div><div class="cal-wd">月</div><div class="cal-wd">火</div>
+        <div class="cal-wd">水</div><div class="cal-wd">木</div><div class="cal-wd">金</div>
+        <div class="cal-wd sat">土</div>
+      </div>
+      <div class="cal-days" id="cd-${year}-${month}"></div>
+    </div>`;
+
+  const daysEl = card.querySelector(`#cd-${year}-${month}`);
+  const firstDow = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+
+  for (let i=0; i<firstDow; i++) {
+    const e = document.createElement('div'); e.className='cal-day'; daysEl.appendChild(e);
+  }
+  for (let d=1; d<=daysInMonth; d++) {
+    const dt = new Date(year, month, d);
+    const dow = dt.getDay();
+    const isToday = dt.getTime()===today.getTime();
+    const evList = monthEvs[d]||[];
+    const cell = document.createElement('div');
+    cell.className = `cal-day${isToday?' today':''}${dow===0?' sun':''}${dow===6?' sat':''}${evList.length?' has-event':''}`;
+    let dots = evList.length ? `<div class="cal-dots">${evList.slice(0,3).map(ev=>`<div class="cal-dot" style="background:${CAT_COLOR[ev.category]||'#6eb3ff'}"></div>`).join('')}</div>` : '';
+    cell.innerHTML = `<span class="cal-day-num">${d}</span>${dots}`;
+    if (evList.length) {
+      cell.title = evList.map(e=>e.title).join(' / ');
+      cell.onclick = () => { const el = document.getElementById(`ev-${evList[0].id}`); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); };
+    }
+    daysEl.appendChild(cell);
+  }
+  return card;
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+document.getElementById('loginModal').addEventListener('click', e=>{if(e.target===e.currentTarget)closeLoginModal();});
+document.getElementById('editModal').addEventListener('click',  e=>{if(e.target===e.currentTarget)closeEditModal();});
+
+init();
+</script>
+</body>
+</html>

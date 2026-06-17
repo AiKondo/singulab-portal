@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新規の方へ — Singulab Members Portal</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Space+Grotesk:wght@300;400;500;600&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans JP', 'Space Grotesk', sans-serif;
+      background: #090c1a;
+      color: #e8eaf0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .stars-bg {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background:
+        radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.7) 0%, transparent 100%),
+        radial-gradient(1px 1px at 80% 10%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 50% 60%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 10% 80%, rgba(255,255,255,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 70%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(2px 2px at 40% 15%, rgba(200,210,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 75% 85%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 55% 75%, rgba(255,255,255,0.3) 0%, transparent 100%);
+      pointer-events: none; z-index: 0;
+    }
+    .nebula {
+      position: fixed; top: -200px; right: -100px; width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(100,60,220,0.12) 0%, rgba(50,100,200,0.06) 40%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem; height: 60px;
+      background: rgba(9,12,26,0.85);
+      border-bottom: 0.5px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(12px);
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none;
+    }
+    .nav-logo-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: linear-gradient(135deg, #4a3aff 0%, #1a6ef5 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: #fff; font-weight: 700;
+    }
+    .nav-logo-text { font-size: 16px; font-weight: 600; color: #e8eaf0; letter-spacing: 0.05em; }
+    .nav-logo-sub { font-size: 10px; color: rgba(255,255,255,0.4); letter-spacing: 0.08em; font-weight: 300; margin-top: 1px; }
+
+    .nav-back {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 13px; color: rgba(255,255,255,0.4);
+      text-decoration: none;
+      border: 0.5px solid rgba(255,255,255,0.1); border-radius: 20px;
+      padding: 4px 14px; transition: color 0.2s, border-color 0.2s;
+    }
+    .nav-back:hover { color: #e8eaf0; border-color: rgba(255,255,255,0.25); }
+
+    /* MAIN */
+    .main { position: relative; z-index: 1; padding-top: 60px; }
+
+    /* PAGE HEADER */
+    .page-header {
+      padding: 56px 2rem 40px;
+      max-width: 680px; margin: 0 auto;
+    }
+    .breadcrumb {
+      font-size: 11px; color: rgba(255,255,255,0.3);
+      letter-spacing: 0.08em; margin-bottom: 16px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .breadcrumb a { color: rgba(255,255,255,0.3); text-decoration: none; }
+    .breadcrumb a:hover { color: rgba(255,255,255,0.6); }
+    .breadcrumb span { color: rgba(100,180,255,0.5); }
+
+    .page-eyebrow {
+      font-size: 11px; letter-spacing: 0.2em;
+      color: rgba(100,180,255,0.7); margin-bottom: 12px;
+    }
+    .page-title {
+      font-size: 36px; font-weight: 600; color: #f0f2ff;
+      letter-spacing: -0.01em; line-height: 1.2; margin-bottom: 12px;
+    }
+    .page-title span {
+      color: transparent;
+      background: linear-gradient(90deg, #6eb3ff 0%, #a78bfa 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .page-desc {
+      font-size: 14px; color: rgba(255,255,255,0.4); line-height: 1.8; font-weight: 300;
+    }
+
+    .divider {
+      height: 0.5px; background: rgba(255,255,255,0.07);
+      max-width: 680px; margin: 0 auto 40px;
+    }
+
+    /* DOCS SECTION */
+    .docs-section {
+      padding: 0 2rem 48px;
+      max-width: 680px; margin: 0 auto;
+    }
+    .section-label {
+      font-size: 11px; letter-spacing: 0.18em;
+      color: rgba(100,180,255,0.5); margin-bottom: 16px;
+    }
+
+    .doc-card {
+      background: rgba(255,255,255,0.03);
+      border: 0.5px solid rgba(255,255,255,0.08);
+      border-radius: 14px; margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .doc-card-header {
+      display: flex; align-items: center; gap: 16px;
+      padding: 20px 24px; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .doc-card-header:hover { background: rgba(255,255,255,0.02); }
+
+    .doc-icon-wrap {
+      width: 44px; height: 44px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+    }
+    .doc-icon-wrap.blue   { background: rgba(50,100,220,0.2); color: #6eb3ff; }
+    .doc-icon-wrap.purple { background: rgba(120,60,220,0.2); color: #a78bfa; }
+
+    .doc-info { flex: 1; }
+    .doc-tag {
+      font-size: 10px; letter-spacing: 0.1em;
+      border-radius: 20px; padding: 2px 8px; margin-bottom: 6px;
+      display: inline-block;
+    }
+    .doc-tag.blue   { background: rgba(50,100,220,0.15); color: rgba(110,179,255,0.8); border: 0.5px solid rgba(100,150,255,0.2); }
+    .doc-tag.purple { background: rgba(120,60,220,0.15); color: rgba(167,139,250,0.8); border: 0.5px solid rgba(167,139,250,0.2); }
+    .doc-title { font-size: 15px; font-weight: 500; color: #e8eaf0; margin-bottom: 4px; }
+    .doc-meta { font-size: 12px; color: rgba(255,255,255,0.3); }
+
+    .doc-toggle {
+      font-size: 18px; color: rgba(255,255,255,0.2);
+      transition: transform 0.25s, color 0.2s;
+    }
+    .doc-card.open .doc-toggle { transform: rotate(90deg); color: rgba(110,179,255,0.5); }
+
+    .doc-content {
+      display: none;
+      border-top: 0.5px solid rgba(255,255,255,0.06);
+      padding: 24px;
+    }
+    .doc-card.open .doc-content { display: block; }
+
+    /* SLIDE VIEWER */
+    .pages-nav {
+      display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .page-btn {
+      font-size: 11px; padding: 4px 12px; border-radius: 20px;
+      border: 0.5px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.03);
+      color: rgba(255,255,255,0.4); cursor: pointer;
+      transition: all 0.15s;
+    }
+    .page-btn:hover { color: #e8eaf0; border-color: rgba(255,255,255,0.2); }
+    .page-btn.active { background: rgba(50,100,220,0.2); border-color: rgba(100,150,255,0.3); color: #6eb3ff; }
+
+    .slide-area {
+      background: rgba(255,255,255,0.02);
+      border: 0.5px solid rgba(255,255,255,0.06);
+      border-radius: 10px; padding: 28px 24px;
+      min-height: 200px;
+    }
+    .slide-tag { font-size: 10px; letter-spacing: 0.12em; color: rgba(255,255,255,0.25); margin-bottom: 16px; }
+    .slide-h1 { font-size: 20px; font-weight: 600; color: #e8eaf0; margin-bottom: 8px; line-height: 1.3; }
+    .slide-h2 { font-size: 15px; font-weight: 500; color: #d0d4f0; margin-bottom: 16px; line-height: 1.5; }
+    .slide-body { font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.9; font-weight: 300; }
+    .slide-body p { margin-bottom: 10px; }
+    .slide-body ul { padding-left: 18px; }
+    .slide-body li { margin-bottom: 8px; }
+    .slide-body strong { color: rgba(255,255,255,0.75); font-weight: 500; }
+    .slide-body .highlight { color: #6eb3ff; }
+
+    .step-label {
+      display: inline-block; font-size: 11px; letter-spacing: 0.12em;
+      background: rgba(50,100,220,0.15); color: #6eb3ff;
+      border: 0.5px solid rgba(100,150,255,0.2);
+      border-radius: 20px; padding: 2px 10px; margin-bottom: 14px;
+    }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .info-block {
+      background: rgba(255,255,255,0.03);
+      border: 0.5px solid rgba(255,255,255,0.07);
+      border-radius: 8px; padding: 14px;
+    }
+    .info-block-title { font-size: 11px; color: rgba(100,180,255,0.6); letter-spacing: 0.08em; margin-bottom: 8px; }
+    .info-block-body { font-size: 12px; color: rgba(255,255,255,0.45); line-height: 1.8; }
+
+    .slide-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 20px;
+    }
+    .slide-nav-btn {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; color: rgba(255,255,255,0.35); cursor: pointer;
+      padding: 6px 14px; border-radius: 20px;
+      border: 0.5px solid rgba(255,255,255,0.08);
+      background: transparent; transition: all 0.15s;
+      font-family: inherit;
+    }
+    .slide-nav-btn:hover:not(:disabled) { color: #e8eaf0; border-color: rgba(255,255,255,0.2); }
+    .slide-nav-btn:disabled { opacity: 0.2; cursor: default; }
+    .slide-counter { font-size: 12px; color: rgba(255,255,255,0.25); font-family: 'Space Grotesk', sans-serif; }
+
+    /* ABOUT CARDS */
+    .intro-section {
+      padding: 0 2rem 72px;
+      max-width: 680px; margin: 0 auto;
+    }
+    .intro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+    .intro-card {
+      background: rgba(255,255,255,0.02);
+      border: 0.5px solid rgba(255,255,255,0.07);
+      border-radius: 12px; padding: 20px;
+    }
+    .intro-card-icon { font-size: 22px; margin-bottom: 12px; }
+    .intro-card-icon.blue   { color: #6eb3ff; }
+    .intro-card-icon.teal   { color: #5ecfb1; }
+    .intro-card-icon.purple { color: #a78bfa; }
+    .intro-card-icon.amber  { color: #f5c842; }
+    .intro-card-title { font-size: 14px; font-weight: 500; color: #e8eaf0; margin-bottom: 6px; }
+    .intro-card-desc { font-size: 12px; color: rgba(255,255,255,0.35); line-height: 1.7; font-weight: 300; }
+
+    /* FOOTER */
+    footer {
+      border-top: 0.5px solid rgba(255,255,255,0.06);
+      padding: 28px 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      max-width: 680px; margin: 0 auto;
+    }
+    .footer-logo { font-size: 13px; color: rgba(255,255,255,0.25); letter-spacing: 0.08em; }
+    .footer-copy { font-size: 11px; color: rgba(255,255,255,0.2); }
+  </style>
+</head>
+<body>
+
+  <div class="stars-bg"></div>
+  <div class="nebula"></div>
+
+  <nav>
+    <a class="nav-logo" href="index.html">
+      <div class="nav-logo-icon">S</div>
+      <div>
+        <div class="nav-logo-text">SINGULAB</div>
+        <div class="nav-logo-sub">MEMBERS PORTAL</div>
+      </div>
+    </a>
+    <a class="nav-back" href="index.html">
+      <i class="ti ti-arrow-left"></i> ホームへ戻る
+    </a>
+  </nav>
+
+  <div class="main">
+    <div class="page-header">
+      <div class="breadcrumb">
+        <a href="index.html">HOME</a>
+        <i class="ti ti-chevron-right" style="font-size:11px"></i>
+        <span>新規の方へ</span>
+      </div>
+      <p class="page-eyebrow">WELCOME GUIDE</p>
+      <h1 class="page-title">シンギュラボへ、<br><span>ようこそ。</span></h1>
+      <p class="page-desc">このページでは、コミュニティ活動をスムーズに始めるための資料をまとめています。<br>まずは2つのマニュアルをご確認ください。</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <section class="docs-section">
+      <p class="section-label">DOCUMENTS — 運営マニュアル</p>
+
+      <!-- DOC 1 -->
+      <div class="doc-card" id="doc1">
+        <div class="doc-card-header" onclick="toggleDoc('doc1')">
+          <div class="doc-icon-wrap blue">
+            <i class="ti ti-file-description"></i>
+          </div>
+          <div class="doc-info">
+            <span class="doc-tag blue">MANUAL</span>
+            <div class="doc-title">台本スライドの作成方法</div>
+            <div class="doc-meta">Claudeを使ったパブリックビューイング台本スライドの作り方 · 7ページ</div>
+          </div>
+          <div class="doc-toggle"><i class="ti ti-chevron-right"></i></div>
+        </div>
+        <div class="doc-content">
+          <div class="pages-nav" id="doc1-nav"></div>
+          <div class="slide-area" id="doc1-slide"></div>
+          <div class="slide-nav">
+            <button class="slide-nav-btn" onclick="prevSlide('doc1')" id="doc1-prev">
+              <i class="ti ti-arrow-left"></i> 前へ
+            </button>
+            <span class="slide-counter" id="doc1-counter">1 / 7</span>
+            <button class="slide-nav-btn" onclick="nextSlide('doc1')" id="doc1-next">
+              次へ <i class="ti ti-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DOC 2 -->
+      <div class="doc-card" id="doc2">
+        <div class="doc-card-header" onclick="toggleDoc('doc2')">
+          <div class="doc-icon-wrap purple">
+            <i class="ti ti-rocket"></i>
+          </div>
+          <div class="doc-info">
+            <span class="doc-tag purple">MANUAL</span>
+            <div class="doc-title">宇宙会議 パブリックビューイング 運営マニュアル</div>
+            <div class="doc-meta">シンギュラボ・スペース · PV運営の全体像と役割 · 6ページ</div>
+          </div>
+          <div class="doc-toggle"><i class="ti ti-chevron-right"></i></div>
+        </div>
+        <div class="doc-content">
+          <div class="pages-nav" id="doc2-nav"></div>
+          <div class="slide-area" id="doc2-slide"></div>
+          <div class="slide-nav">
+            <button class="slide-nav-btn" onclick="prevSlide('doc2')" id="doc2-prev">
+              <i class="ti ti-arrow-left"></i> 前へ
+            </button>
+            <span class="slide-counter" id="doc2-counter">1 / 6</span>
+            <button class="slide-nav-btn" onclick="nextSlide('doc2')" id="doc2-next">
+              次へ <i class="ti ti-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="intro-section">
+      <p class="section-label">ABOUT — シンギュラボとは</p>
+      <div class="intro-grid">
+        <div class="intro-card">
+          <div class="intro-card-icon blue"><i class="ti ti-flask"></i></div>
+          <div class="intro-card-title">実験する場</div>
+          <div class="intro-card-desc">アイデアを試し、失敗から学びながら前進するコミュニティです。</div>
+        </div>
+        <div class="intro-card">
+          <div class="intro-card-icon purple"><i class="ti ti-telescope"></i></div>
+          <div class="intro-card-title">研究する場</div>
+          <div class="intro-card-desc">シンギュラリティと未来技術について深く探求します。</div>
+        </div>
+        <div class="intro-card">
+          <div class="intro-card-icon teal"><i class="ti ti-users"></i></div>
+          <div class="intro-card-title">コラボが生まれる場</div>
+          <div class="intro-card-desc">多様な分野のメンバーとの出会いが新たなプロジェクトを生みます。</div>
+        </div>
+        <div class="intro-card">
+          <div class="intro-card-icon amber"><i class="ti ti-bulb"></i></div>
+          <div class="intro-card-title">アイデアがプロジェクトに</div>
+          <div class="intro-card-desc">対話 → アイデア → 行動 → 次の挑戦へと広がっていきます。</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-logo">SINGULAB</div>
+      <div class="footer-copy">© 2026 Singulab</div>
+    </footer>
+  </div>
+
+  <script>
+    const docs = {
+      doc1: {
+        current: 0,
+        slides: [
+          {
+            tag: "台本制作マニュアル — 表紙",
+            h1: "台本制作マニュアル",
+            h2: "Claudeを使ったパブリックビューイング台本スライドの作り方",
+            body: `<p>ファシリテーター：<strong>杉野亜衣 Ai SUGINO</strong></p>`
+          },
+          {
+            tag: "Page 2 — 全体の流れ",
+            h1: "全体の流れ",
+            h2: "2ステップで完成",
+            body: `<ul>
+              <li><strong class="highlight">STEP 1</strong>　情報をまとめてClaudeに渡す素材を作る<br>
+                <span style="font-size:11px;color:rgba(255,255,255,0.35)">イベントの基本情報（日時・メンバー・ゲスト）を整理。視聴動画・テーマ・質問リストなどを書き出す。</span>
+              </li>
+              <li style="margin-top:12px"><strong class="highlight">STEP 2</strong>　Claudeにプロンプトを投げてスライドを生成する<br>
+                <span style="font-size:11px;color:rgba(255,255,255,0.35)">「ラジオ感覚の1時間イベント」など背景と制約をClaudeに伝える。出力されたタイムラインをスライドへ変換。</span>
+              </li>
+            </ul>`
+          },
+          {
+            tag: "Page 3 — STEP 1",
+            step: "STEP 1",
+            h1: "情報を整理してまとめる",
+            body: `<div class="two-col">
+              <div class="info-block"><div class="info-block-title">📅 基本情報</div><div class="info-block-body">日時 / フォロー体制（総監督・リーダー等）/ ゲスト名と役割</div></div>
+              <div class="info-block"><div class="info-block-title">🎬 視聴動画</div><div class="info-block-body">動画URL / 前半・後半の区切り目安 / 流し方の意図</div></div>
+              <div class="info-block"><div class="info-block-title">👥 制作チーム</div><div class="info-block-body">告知・画像作成・画面共有・録画など各役割と担当者名</div></div>
+              <div class="info-block"><div class="info-block-title">❓ ゲストへの質問</div><div class="info-block-body">聞いてみたいことリスト（AI×日常・人間との違いなど）</div></div>
+              <div class="info-block"><div class="info-block-title">📝 テーマ・告知文</div><div class="info-block-body">動画の要約・テーマの骨子 / 告知文</div></div>
+              <div class="info-block"><div class="info-block-title">⏱ トーク比率</div><div class="info-block-body">AIの話：3割 / コミュニティの話：7割</div></div>
+            </div>`
+          },
+          {
+            tag: "Page 4 — まとめ例",
+            step: "STEP 1 / まとめ例",
+            h1: "実際のまとめフォーマット",
+            body: `<div class="two-col">
+              <div class="info-block"><div class="info-block-title">記載項目（上半分）</div><div class="info-block-body" style="font-family:monospace;font-size:11px;line-height:1.9">## 【実施日程】<br>2026年5月4日（月）21時〜22時<br><br>## 【フォロー体制】<br>総監督：フミマサ さん<br>リーダー：しょうへい さん<br><br>## 【視聴動画】<br>https://youtu.be/...<br>→ 前半・後半に分けて流す<br><br>## 【ゲスト】うしくん さん</div></div>
+              <div class="info-block"><div class="info-block-title">記載項目（下半分）</div><div class="info-block-body" style="font-family:monospace;font-size:11px;line-height:1.9">## 【制作チーム】<br>ファシリ：杉野亜衣<br>告知画像：miwa さん<br>画面共有：Sako さん<br><br>## 【ゲストへの質問】<br>・いつAIに興味を持ち始めた？<br>・最初に出会ったAIは？<br><br>## 【テーマ要約・告知文】<br>eurekaさんのまとめなど</div></div>
+            </div>`
+          },
+          {
+            tag: "Page 5 — STEP 2",
+            step: "STEP 2",
+            h1: "Claudeへのプロンプト",
+            h2: "伝えるべき4つの要素",
+            body: `<ul>
+              <li><strong>場の雰囲気・形式</strong>　「ラジオ感覚でお話する時間」など、どんな場かを伝える</li>
+              <li><strong>登場人物</strong>　ファシリテーター（自分）とゲストの名前・役割を明示</li>
+              <li><strong>流れ・構成案</strong>　①〜④のざっくりした流れと動画配置の意図</li>
+              <li><strong>時間の制約</strong>　「21時〜22時の1時間に収める」など数字で伝える</li>
+            </ul>`
+          },
+          {
+            tag: "Page 6 — プロンプト例",
+            step: "STEP 2 / プロンプト例",
+            h1: "実際に投げたプロンプト",
+            body: `<div class="info-block"><div class="info-block-title">杉野亜衣さんが実際にClaudeへ投げたプロンプト（原文）</div><div class="info-block-body" style="font-size:12px;line-height:2">以下の内容で、ラジオ感覚でお話する時間があります。<br>メインで話すのは、ファシリテーターである私、<strong>杉野亜衣</strong>と、ゲストの<strong>うしくんさん</strong>です。<br><br>流れとしては以下で考えていますが、21時〜22時の1時間の中でうまく収まるように、みんなで視聴する動画をどこで流すか、時間配分を考えてほしいです。<br><br>① 私とうしくんさんの自己紹介<br>② うしくんさんをゲストとして呼ぶことになったきっかけ（AIの話）：3割<br>③ よしだ村やシンギュラボのサーバーの話：7割<br>②と③のどこかで動画を流す<br>④ 今回のPVに携わった方々の紹介</div></div>`
+          },
+          {
+            tag: "Page 7 — まとめ",
+            h1: "うまくいくコツ",
+            body: `<ul>
+              <li><strong>素材は「箇条書き」で十分</strong><br><span style="font-size:11px;color:rgba(255,255,255,0.35)">きれいに整形しなくてよい。日時・人名・質問リストをコピペするだけでClaudeは理解してくれる。</span></li>
+              <li><strong>制約を数字で伝える</strong><br><span style="font-size:11px;color:rgba(255,255,255,0.35)">「1時間」「3割・7割」など具体的な数字があると自動でバランスよく時間配分してくれる。</span></li>
+              <li><strong>「どこかで流す」でもOK</strong><br><span style="font-size:11px;color:rgba(255,255,255,0.35)">動画の挿入タイミングは曖昧な指示でも可。Claudeが文脈から自然なタイミングを提案してくれる。</span></li>
+              <li><strong>修正はチャットで追加指示</strong><br><span style="font-size:11px;color:rgba(255,255,255,0.35)">生成後に「③に視聴者への質問を追加して」など追加プロンプトで簡単にブラッシュアップできる。</span></li>
+            </ul>`
+          }
+        ]
+      },
+      doc2: {
+        current: 0,
+        slides: [
+          {
+            tag: "運営マニュアル — 表紙",
+            h1: "宇宙会議 パブリックビューイング",
+            h2: "運営マニュアル",
+            body: `<p>シンギュラボ・スペース</p>`
+          },
+          {
+            tag: "Page 2 — 目次",
+            h1: "目次 Contents",
+            body: `<ul>
+              <li><strong>01</strong>　概要 — PVとは・役割一覧・進め方</li>
+              <li><strong>02</strong>　各役割の詳細リンク — note記事へのリンク集</li>
+              <li><strong>03</strong>　シンギュラボとは？ — コミュニティの目的と特徴</li>
+              <li><strong>04</strong>　ゲスト調整の手順 — 自己紹介リンクの探し方・依頼方法</li>
+            </ul>`
+          },
+          {
+            tag: "Page 3 — 01 概要",
+            h1: "宇宙会議PVについて",
+            body: `<p>宇宙会議・限定動画・限定資料の中からひとつを決め、みんなで見ながら意見交換する会。</p>
+            <div class="two-col" style="margin-top:16px">
+              <div class="info-block"><div class="info-block-title">管理者</div><div class="info-block-body">総監督 / リーダー / サブリーダー</div></div>
+              <div class="info-block"><div class="info-block-title">視聴動画</div><div class="info-block-body">宇宙会議・限定動画・限定資料・宇宙スタジオから1つ選択</div></div>
+              <div class="info-block"><div class="info-block-title">ゲスト</div><div class="info-block-body">題材に合うウェルサポメンバーに声がけし、出演依頼</div></div>
+              <div class="info-block"><div class="info-block-title">注意事項</div><div class="info-block-body">限定動画・資料を使う場合はさくらこさんが事務局へ許可取り</div></div>
+            </div>`
+          },
+          {
+            tag: "Page 4 — 02 各役割の詳細",
+            h1: "各役割が実施すること",
+            body: `<p style="margin-bottom:14px">各リンク先（note記事）に詳細手順が記載されています。</p>
+            <div class="two-col">
+              <div class="info-block"><div class="info-block-title">総監督</div><div class="info-block-body">全体の進行管理・最終確認</div></div>
+              <div class="info-block"><div class="info-block-title">リーダー・サブリーダー</div><div class="info-block-body">当日のサポートと補佐</div></div>
+              <div class="info-block"><div class="info-block-title">ファシリテーター</div><div class="info-block-body">イベントの進行・トーク進行</div></div>
+              <div class="info-block"><div class="info-block-title">告知・告知画像作成</div><div class="info-block-body">SNS告知文と画像の制作</div></div>
+              <div class="info-block"><div class="info-block-title">イベント登録</div><div class="info-block-body">connpassなどへの登録作業</div></div>
+              <div class="info-block"><div class="info-block-title">画面共有・録画</div><div class="info-block-body">当日の配信オペレーション</div></div>
+            </div>
+            <p style="margin-top:14px;font-size:11px;color:rgba(255,255,255,0.3)">おまけ：スレッド作成 / YouTubeアップロード / note記事化 / ポイント付与</p>`
+          },
+          {
+            tag: "Page 5 — 03 シンギュラボとは",
+            h1: "そもそも「シンギュラボ」とは？",
+            body: `<p>テクノロジー・ビジネス・教育・クリエイティブなどさまざまな分野のメンバーが集まり、未来を実験するコミュニティ。</p>
+            <div class="two-col" style="margin-top:16px">
+              <div class="info-block"><div class="info-block-title">実験する場</div><div class="info-block-body">アイデアを試し行動に移す</div></div>
+              <div class="info-block"><div class="info-block-title">研究する場</div><div class="info-block-body">未来技術を深く探求する</div></div>
+              <div class="info-block"><div class="info-block-title">コラボが生まれる場</div><div class="info-block-body">多様なメンバーとの協働</div></div>
+              <div class="info-block"><div class="info-block-title">アイデアがプロジェクトに</div><div class="info-block-body">対話 → アイデア → 行動 → 挑戦</div></div>
+            </div>
+            <p style="margin-top:14px;font-size:12px;color:rgba(255,255,255,0.35)">イベントはゴールではなく「始まり」。</p>`
+          },
+          {
+            tag: "Page 6 — 04 ゲスト調整",
+            h1: "自己紹介リンクの探し方",
+            h2: "Discord内の「シンギュラボ・スペースを検索」から特定条件で検索できます",
+            body: `<ul>
+              <li><strong>① チャンネルを絞る</strong><br><span style="font-size:11px;color:rgba(255,255,255,0.35)">「指定のチャンネルで投稿」から「自己紹介」チャンネルを選択する</span></li>
+              <li><strong>② ユーザーを絞る</strong><br><span style="font-size:11px;color:rgba(255,255,255,0.35)">「特定のユーザーから」もしくは半角で「from」と入力し、該当する方の最初の1〜2文字を入力すると選択肢が現れる ※メンションでのDiscord名ではないことに注意</span></li>
+              <li><strong>③ リンクをコピーする</strong><br><span style="font-size:11px;color:rgba(255,255,255,0.35)">検索結果から該当する方の自己紹介投稿を見つけ、「メッセージリンクをコピー」を選んでメッセージに貼りつける</span></li>
+            </ul>`
+          }
+        ]
+      }
+    };
+
+    function renderSlide(docId) {
+      const doc = docs[docId];
+      const slide = doc.slides[doc.current];
+      const area = document.getElementById(docId + '-slide');
+      let html = '';
+      if (slide.tag)  html += `<div class="slide-tag">${slide.tag}</div>`;
+      if (slide.step) html += `<div class="step-label">${slide.step}</div>`;
+      if (slide.h1)   html += `<div class="slide-h1">${slide.h1}</div>`;
+      if (slide.h2)   html += `<div class="slide-h2">${slide.h2}</div>`;
+      if (slide.body) html += `<div class="slide-body">${slide.body}</div>`;
+      area.innerHTML = html;
+
+      const total = doc.slides.length;
+      document.getElementById(docId + '-counter').textContent = `${doc.current + 1} / ${total}`;
+      document.getElementById(docId + '-prev').disabled = doc.current === 0;
+      document.getElementById(docId + '-next').disabled = doc.current === total - 1;
+
+      const nav = document.getElementById(docId + '-nav');
+      nav.innerHTML = doc.slides.map((s, i) =>
+        `<button class="page-btn ${i === doc.current ? 'active' : ''}" onclick="goSlide('${docId}', ${i})">${i + 1}</button>`
+      ).join('');
+    }
+
+    function goSlide(docId, index) {
+      docs[docId].current = index;
+      renderSlide(docId);
+    }
+
+    function prevSlide(docId) {
+      if (docs[docId].current > 0) { docs[docId].current--; renderSlide(docId); }
+    }
+
+    function nextSlide(docId) {
+      if (docs[docId].current < docs[docId].slides.length - 1) { docs[docId].current++; renderSlide(docId); }
+    }
+
+    function toggleDoc(docId) {
+      const card = document.getElementById(docId);
+      const wasOpen = card.classList.contains('open');
+      document.querySelectorAll('.doc-card').forEach(c => c.classList.remove('open'));
+      if (!wasOpen) {
+        card.classList.add('open');
+        renderSlide(docId);
+      }
+    }
+  </script>
+
+</body>
+</html>
